@@ -1,0 +1,22 @@
+[package]
+name = "sdci-report"
+description = "Lays out one approved SDCI summary as a local, tagged PDF."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Exact pins: the same input must give the same bytes on every build.
+[dependencies]
+sdci-core = { workspace = true }
+miniz_oxide = "=0.9.1"
+pdf-writer = "=0.16.0"
+ttf-parser = { version = "=0.25.1", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

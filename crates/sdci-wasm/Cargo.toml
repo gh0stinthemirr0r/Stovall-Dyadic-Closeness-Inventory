@@ -1,0 +1,22 @@
+[package]
+name = "sdci-wasm"
+description = "Browser binding for the SDCI session engine. A plain C ABI, no bindgen."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sdci-core = { workspace = true }
+sdci-session = { workspace = true }
+sdci-report = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

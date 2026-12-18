@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use the SDCI, please cite it as below and include the release address or commit you used."
+title: "Stovall Dyadic Closeness Inventory (SDCI)"
+type: software
+repository-code: "https://github.com/gh0stinthemirr0r/Stovall-Dyadic-Closeness-Inventory"
+url: "https://github.com/gh0stinthemirr0r/Stovall-Dyadic-Closeness-Inventory/releases/tag/v0.1.0"
+authors:
+  - family-names: Stovall
+    given-names: Aaron
+version: "0.1"
+date-released: 2026-12-17
+abstract: >-
+  An experimental conversation exercise for two adults. Each person rates
+  twelve topics over an agreed four weeks. The exercise reports each person's
+  own average, a couple score based on the same topics and the differences
+  within those topics. Research prototype: questionnaire, paper forms, scoring
+  reference, validation proposal and a guided app. Not validated in couples.
+  No norms, classifications or predictions.
+keywords:
+  - relationship closeness
+  - dyadic measurement
+  - questionnaire
+  - research prototype
+license:
+  - MIT
+  - CC-BY-4.0

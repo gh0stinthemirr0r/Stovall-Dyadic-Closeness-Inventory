@@ -1,0 +1,37 @@
+{
+  "name": "sdci-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SDCI guided app: Svelte interface for the site and the Tauri desktop program.",
+  "author": "Aaron Stovall",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "engine": "node scripts/build-engine.mjs",
+    "dev": "node scripts/build-engine.mjs && vite",
+    "build": "node scripts/build-engine.mjs && vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest",
+    "test:ci": "vitest run",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/lora": "5.3.1",
+    "@tauri-apps/api": "2.13.0",
+    "svelte": "5.61.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "0.2.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "svelte-check": "4.8.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

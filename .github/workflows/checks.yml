@@ -1,0 +1,75 @@
+# Runs the documented checks. Fictional and synthetic inputs only.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference:
+    name: Reference scorer and offline assessment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Python unit tests
+        working-directory: 04_Analysis
+        run: python -B -m unittest -v
+      - name: Fictional example
+        working-directory: 04_Analysis
+        run: python -B sdci.py Example.csv
+      - name: Browser logic against the reference
+        working-directory: 04_Analysis
+        run: |
+          python -B Checks/check_parity.py
+          node Checks/check_flow.cjs
+      - name: Parity fixture is current
+        run: |
+          python -B fixtures/make_parity_cases.py
+          git diff --exit-code -- fixtures/parity_cases.json
+
+  app:
+    name: Guided app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Install the pinned Rust toolchain
+        run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - name: Install interface dependencies
+        working-directory: apps/desktop
+        run: npm ci
+      # The desktop crate embeds the built interface, so build it first.
+      - name: Build the site
+        working-directory: apps/desktop
+        run: npm run build
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Rust tests
+        run: cargo test --workspace --locked
+      - name: Type check
+        working-directory: apps/desktop
+        run: npm run check
+      - name: Interface tests
+        working-directory: apps/desktop
+        run: npm run test:ci

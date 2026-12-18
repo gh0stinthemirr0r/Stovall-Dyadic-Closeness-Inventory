@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDCI 0.1 offline answer file for a single participant",
+  "description": "Sensitive cleartext. Each ordered row has the six ratings for one domain in the SDCI 0.1 item bank. No identity, dates, consent or scores are encoded.",
+  "type": "object",
+  "required": [
+    "format",
+    "ratings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "SDCI-0.1"
+    },
+    "ratings": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "prefixItems": [
+        {
+          "title": "1. Felt emotional closeness",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "2. Intellectual connection",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "3. Emotional safety",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "4. Feeling understood",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "5. Shared everyday life",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "6. Romantic and physical connection",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "7. Conflict repair",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "8. Reciprocity",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "9. Autonomy",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "10. Shared direction",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "11. Adapting to strain",
+          "$ref": "#/$defs/section"
+        },
+        {
+          "title": "12. Sharing my inner life",
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "items": false
+    }
+  },
+  "$defs": {
+    "rating": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 10,
+      "description": "0–10 inclusive or null for an unanswered question."
+    },
+    "section": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {
+          "title": "x1",
+          "$ref": "#/$defs/rating"
+        },
+        {
+          "title": "x2",
+          "$ref": "#/$defs/rating"
+        },
+        {
+          "title": "x3",
+          "$ref": "#/$defs/rating"
+        },
+        {
+          "title": "ideal",
+          "$ref": "#/$defs/rating"
+        },
+        {
+          "title": "guess_now",
+          "$ref": "#/$defs/rating"
+        },
+        {
+          "title": "guess_ideal",
+          "$ref": "#/$defs/rating"
+        }
+      ],
+      "items": false
+    }
+  }
+}

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SDCI | A closer look</title>
+<style>
+:root{--ink:#132d39;--teal:#087865;--gold:#a05224;--aqua:#e8f4ef;--line:#d1dfdc;--paper:#fbfaf6;--muted:#4d646b;--white:#fff;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#shell{max-width:1060px;margin:0 auto;padding:0 clamp(14px,4vw,40px)}
+header,footer,.line,.actions,.tags{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+footer{margin:26px 0 18px;border-top:1px solid var(--line);padding-top:16px;font-size:.8rem;color:var(--muted)}
+main{padding-top:26px;animation:appear .32s ease both;outline:none}
+@keyframes appear{from{opacity:.1;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rise{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+h1,h2,h3,p{margin:0}h1,h2{font:400 clamp(2rem,4.6vw,3.65rem)/1.08 var(--serif);letter-spacing:-.035em}h2{font-size:clamp(1.55rem,3.5vw,2.15rem);line-height:1.15}
+h3{font-size:1.04rem;line-height:1.38}h1+p,h2+p,h3+p,p+p{margin-top:10px}
+small,.sm{font-size:.88rem;color:var(--muted)}
+.eyebrow,.brand{text-transform:uppercase;font-size:.74rem;font-weight:700;letter-spacing:.14em;color:var(--teal)}
+.brand{font-size:1rem;display:flex;align-items:center;gap:13px;color:var(--ink)}
+.brand i{position:relative;width:41px;height:28px}
+.brand i:before,.brand i:after{content:'';border:2px solid var(--teal);border-radius:50%;width:23px;height:23px;position:absolute;left:0;top:1px}
+.brand i:after{left:14px;border-color:#bb6838}
+button,.file{appearance:none;border:1px solid var(--ink);padding:12px 18px;background:var(--ink);color:white;font:inherit;font-weight:600;font-size:.94rem;cursor:pointer;transition:background .15s,transform .15s;border-radius:10px}
+a{color:var(--teal);text-underline-offset:3px}button:hover{background:var(--teal);color:white}button:active{transform:scale(.98)}
+button.alt{background:transparent;color:var(--ink);border-color:#9fb4b1}
+button.alt:hover,.text:hover{color:var(--teal);background:var(--aqua)}
+button.text{background:none;color:var(--teal);padding:9px 4px;border:0;text-decoration:underline;text-underline-offset:4px;font-size:.87rem}
+:focus-visible{outline:3px solid #b5632f;outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;background:var(--ink);color:white;padding:clamp(24px,5vw,52px);border-radius:23px;overflow:hidden}
+.hero h1{font-size:clamp(2.5rem,6.5vw,4.6rem);letter-spacing:-.05em}
+.hero em{color:#a8e3ce}.hero p{color:#dbebe9;max-width:32em}.hero .eyebrow{color:#a8e3ce;margin-bottom:18px}
+.hero svg{width:100%;height:auto;display:block}.stack{display:grid;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile,.panel{padding:clamp(17px,3vw,28px);background:white;border:1px solid var(--line);border-radius:17px;min-width:0;overflow-wrap:anywhere}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px}
+.wash{background:var(--aqua);padding:17px 20px;border-radius:13px;color:#174936}
+.warm{background:#f9eee2;color:#633e23}
+.actions{justify-content:flex-start}.narrow{max-width:700px;margin:2vh auto}.narrow .tile{width:100%}
+details{border-top:1px solid var(--line);padding-top:13px}
+summary{cursor:pointer;font-weight:600;color:var(--teal);padding:3px 0}details[open] summary{margin-bottom:12px}
+label.check{display:flex;gap:12px;align-items:start;cursor:pointer}
+input[type=checkbox]{margin:3px 0 0;width:21px;height:21px;accent-color:var(--teal);flex-shrink:0}
+input[type=file]{font:inherit;display:block;width:100%;max-width:100%;margin-top:8px;font-size:.93rem}
+.progress{height:5px;background:#dfe6e3;border-radius:3px;overflow:hidden}
+.progress div{height:100%;background:var(--teal)}
+.sectionTitle{font-size:clamp(1.95rem,4vw,2.75rem)}
+.field{border:none;margin:0;padding:0;min-width:0}
+.field legend{padding:0;font-weight:500;line-height:1.35}
+.field+.field{margin-top:16px}
+.picks{display:grid;grid-template-columns:repeat(11,minmax(0,1fr)) auto;gap:5px;align-items:center;margin-top:8px}
+.picks label{position:relative;min-width:0}
+.picks input{position:absolute;width:1px;height:1px;left:50%;opacity:0}
+.picks span{font-size:.95rem;font-weight:550;display:grid;place-items:center;min-height:41px;background:#f2f5f3;border-radius:7px;cursor:pointer;transition:background .15s}
+.picks span:hover{background:#d4e9e0}.picks input:checked+span{background:var(--teal);color:white}
+.picks input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.picks .text{padding:8px;font-size:.8rem}
+.anchors{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.82rem}
+.tags{justify-content:start}.tags span{padding:4px 9px;border-radius:7px;background:#eaf0ed;font-size:.81rem}
+.num{font:400 2.6rem/1.1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.metric{gap:5px;padding:20px}.metric:last-child{background:var(--ink);color:white}.metric:last-child small{color:#d4e6e4}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93rem}
+td,th{text-align:right;vertical-align:top;padding:11px 7px;border-bottom:1px solid var(--line)}
+th{font-weight:600}th:first-child,td:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+.bar{background:#eaf0ee;height:5px;border-radius:6px;overflow:hidden;margin-top:6px;width:100%}
+.bar i{height:100%;display:block;background:var(--teal);transform-origin:left;animation:rise .5s ease both}
+.bar.b i{background:#b86635}
+.domain{display:grid;grid-template-columns:minmax(130px,1fr) 1.2fr;gap:30px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.domain .row{display:grid;grid-template-columns:1.5em 1fr 3em;gap:9px;align-items:center;font-size:.9rem;font-variant-numeric:tabular-nums}
+.domain .bar{margin:0;height:8px}.domain .row span:last-child{text-align:right}
+.domain h3{font-size:.99rem}
+.wrap{overflow-wrap:anywhere}.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.subtle{font-size:.86rem;color:var(--muted)}
+@media(max-width:700px){header{padding:12px 0}main{padding-top:15px}.hero{display:block;position:relative}.hero svg{width:110px;position:absolute;right:-23px;top:-6px;opacity:.5}.hero .eyebrow{max-width:74%}.tiles:not(.scores),.two{grid-template-columns:1fr}.tiles{gap:9px}.scores .tile{padding:11px;gap:6px}.scores h3{font-size:.86rem}.scores small{font-size:.74rem}.num{font-size:clamp(1.5rem,6.4vw,2.4rem)}.domain{gap:10px;grid-template-columns:1fr}.picks{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}.picks span{min-height:44px}.picks .text{padding:4px 0}td,th{padding:9px 4px;font-size:.85rem}.anchors{font-size:.73rem}.panel{padding:15px}.brand{gap:8px}.brand .sm{display:none}.narrow{margin-top:0}.wrap{font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{font-size:10pt;background:white}header,footer,.noprint,.actions,button,.hero svg{display:none!important}#shell{padding:0;max-width:none}main{padding:0}.panel,.tile,.wash{border:0;padding:6px 0;border-radius:0}.metric:last-child{color:var(--ink);background:none}.metric:last-child small{color:var(--muted)}.tiles.scores{display:flex;justify-content:space-between}.domain{padding:4px 0;grid-template-columns:1fr 1fr}.domain,.field,.tile,tr,.wash,details{break-inside:avoid}.stack{display:block}.stack>*{margin-bottom:9px}h1,h2,h3{break-after:avoid}h1{font-size:22pt}h2{font-size:16pt}.bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}td,th{padding:5px 3px}details:not([open]){display:none}.num{font-size:22pt}}
+</style>
+</head>
+<body><div id="shell"><header><div class="brand"><i aria-hidden="true"></i>SDCI <span class="sm" style="font-weight:400;letter-spacing:0;text-transform:none">Stovall Dyadic Closeness Inventory</span></div><div id="nav" class="sm">Pilot v0.1</div></header>
+<main id="app" tabindex="-1"><noscript>Open this file in a browser with JavaScript enabled, or use the personal questionnaire in 02_Forms.</noscript></main>
+<footer><span>Stovall Dyadic Closeness Inventory &nbsp; / &nbsp; v0.1</span><span>Experimental • No population norms</span></footer></div>
+<script>
+'use strict';
+const D=[
+{"name":"Felt emotional closeness","items":["I felt emotionally close to my partner.","I felt connected to my partner in ordinary moments.","I felt a sense of togetherness with my partner."],"note":"Think about how it felt to be connected, even when you spent time apart.","prompt":"Which small moment made you feel close to me? What did I do that mattered?"},
+{"name":"Intellectual connection","items":["I felt engaged by the ideas we exchanged.","My partner showed curiosity about how I think.","Our conversations helped me see something differently."],"note":"Everyday topics count. Sharing an opinion is optional.","prompt":"What is something you have been curious about that we have barely talked about?"},
+{"name":"Emotional safety","items":["I felt free to tell my partner when something bothered me.","I could say no to my partner without fearing their reaction.","I could admit a mistake without worrying that my partner would use it against me."],"note":"Skip any question you would prefer to keep private. You may stop here.","prompt":"Only if it feels safe, what would make it easier to say you need a pause?"},
+{"name":"Feeling understood","items":["I felt that my partner understood what mattered to me.","My partner took my feelings seriously.","The way my partner responded suited what I needed at the time."],"note":"Consider how their response felt to you, even if you knew they meant well.","prompt":"When you tell me about a hard day, what is the first thing you want from me?"},
+{"name":"Shared everyday life","items":["My partner and I were part of each other’s daily routines.","I knew about the small events of my partner’s day.","My partner and I spent time on everyday activities together."],"note":"Messages, calls and time together at a distance can count.","prompt":"Which part of our routine do you want to keep, change or make more your own?"},
+{"name":"Romantic and physical connection","items":["I felt a romantic connection with my partner.","The affection we shared suited me.","My preferences about physical contact were respected."],"note":"No form of physical contact is expected. Skip anything that does not apply.","prompt":"What kind of affection, if any, would feel welcome this week?"},
+{"name":"Conflict repair","items":["After a disagreement, I felt we were able to reconnect.","We returned to issues that still needed attention.","I felt that my concerns were heard during a disagreement."],"note":"If you had no disagreement in the last four weeks, skip this whole section.","prompt":"After a difficult conversation, how do you know when we are ready to reconnect?"},
+{"name":"Reciprocity","items":["I felt that care went both ways between us.","My contributions to our relationship were acknowledged.","The way we shared responsibilities felt fair to me."],"note":"Fairness can look different when circumstances or abilities change.","prompt":"Which thing I do for us is easiest to overlook? Which thing do you wish I noticed?"},
+{"name":"Autonomy","items":["I had room to pursue my own interests.","I could make choices for myself in matters that were mine to decide.","My partner respected my need for time to myself."],"note":"Consider the freedom you had, even if you chose to spend time together.","prompt":"What would you enjoy having time for on your own?"},
+{"name":"Shared direction","items":["I felt we were moving toward a future we both wanted.","I had a say in plans that affected both of us.","Our priorities for the coming months fit together."],"note":"Think about the future you discussed or imagined during the last four weeks.","prompt":"What is one plan for the next few months you would like us to make together?"},
+{"name":"Adapting to strain","items":["I felt we worked as a team when life was demanding.","We adjusted our plans when circumstances changed.","I could count on my partner during a stressful time."],"note":"If there was no strain or disruption in the last four weeks, skip this whole section.","prompt":"When your day goes sideways, what could I take off your plate?"},
+{"name":"Sharing my inner life","items":["I shared feelings with my partner that I usually keep to myself.","I talked to my partner about a hope that mattered to me.","I let my partner know when I felt uncertain."],"note":"You choose what to share. Wanting some privacy is compatible with closeness.","prompt":"Is there something about your week you would enjoy telling me if I just listened?"}
+]
+, DEMO=[[[9, 8, 9, 9, 8, 9], [8, 7, 8, 8, 8, 8], [9, 10, 9, 10, 9, 10], [8, 8, 9, 9, 8, 9], [9, 8, 7, 8, 8, 8], [7, 7, 8, 8, 7, 8], [7, 6, 7, 9, 8, 9], [9, 8, 8, 9, 9, 9], [8, 9, 8, 9, 8, 9], [9, 9, 8, 9, 9, 10], [8, 9, 8, 9, 9, 9], [8, 9, 8, 8, 8, 9]], [[8, 8, 8, 9, 9, 9], [9, 9, 9, 9, 9, 9], [9, 8, 9, 10, 9, 10], [7, 7, 8, 9, 8, 9], [9, 9, 8, 9, 9, 9], [8, 8, 9, 8, 8, 9], [6, 7, 6, 8, 8, 8], [8, 7, 8, 9, 8, 9], [9, 9, 10, 9, 9, 9], [9, 9, 9, 10, 8, 9], [7, 8, 8, 8, 9, 9], [7, 6, 7, 9, 8, 9]]], $=s=>document.querySelector(s), root=$('#app'), keys=['x1','x2','x3','ideal','guess_now','guess_ideal'];
+const empty=()=>D.map(()=>Array(6).fill(null));let data,side=0,i=0,mode='',stage='',demo=false;
+const ok=x=>Number.isInteger(x)&&x>=0&&x<=10, valid=a=>Array.isArray(a)&&a.length===12&&a.every(row=>Array.isArray(row)&&row.length===6&&row.every(x=>x===null||ok(x)));
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,fmt=x=>x==null?'—':((Math.sign(x)*Math.round((Math.abs(x)+1e-10)*100))/100).toFixed(2).replace('-0.00','0.00');
+const sign=x=>x==null?'—':(x>0?'+':'')+fmt(x);
+function render(html,s='flow'){
+ stage=s;$('#nav').innerHTML=s==='home'?'Pilot v0.1':'<button class="text" id="clear">Clear &amp; exit</button>';
+ root.innerHTML=html;
+ if($('#clear'))$('#clear').onclick=()=>{if(demo||confirm('Clear this session? Any files already saved or printed will remain.'))home()};
+ window.scrollTo(0,0);root.focus({preventScroll:true});
+}
+function draw(){let lines='';for(let k=0;k<20;k++){lines+='<ellipse cx="142" cy="137" rx="'+(112-k*2.9)+'" ry="'+(68+k*1.4)+'" transform="rotate('+(-44+k*.85)+' 142 137)" stroke="#a0dfc8"/><ellipse cx="231" cy="137" rx="'+(112-k*2.9)+'" ry="'+(68+k*1.4)+'" transform="rotate('+(44-k*.85)+' 231 137)" stroke="#f2b080"/>'}return '<svg viewBox="0 0 373 274" fill="none" stroke-width="1.1" aria-hidden="true">'+lines+'</svg>'}
+function home(){data=[empty(),empty()];mode='';side=i=0;demo=false;
+ render(`<div class="stack"><section class="hero"><div><div class="eyebrow">Two perspectives &nbsp; / &nbsp; Four weeks</div><h1>When do we<br><em>feel close?</em></h1><p>See where your experiences overlap and where each of you wants something different.</p></div>${draw()}</section>
+ <div class="tiles">
+ <div class="tile"><div><h3>Take turns</h3><p class="sm">Use one device. Finish separately, then choose together whether to reveal your results.</p></div><button id="together">Begin together →</button></div>
+ <div class="tile"><div><h3>Answer separately</h3><p class="sm">Each person uses their own copy. Save a private answer file, then combine both files here.</p></div><div class="actions"><button class="alt" id="solo">Answer alone</button><button class="text" id="join">Combine files</button></div></div>
+ <div class="tile"><div><h3>Explore the example</h3><p class="sm">Look through a complete report using fictional answers. No responses needed.</p></div><button class="alt" id="example">View example →</button></div></div>
+ <div class="wash"><h3>Before you begin</h3><p class="sm">For two consenting adults. Each person has 36 experience ratings and 36 optional ratings about wishes and predictions. Skip freely. This experimental exercise cannot assess safety or diagnose a relationship.</p></div>
+ <div class="panel"><h3>Prefer paper?</h3><p class="sm">Open the <a href="../02_Forms/Personal_Questionnaire.pdf" target="_blank" rel="noopener">fillable questionnaire</a> and <a href="../02_Forms/Paper_Scoring_and_Conversation.pdf" target="_blank" rel="noopener">paper scoring guide</a> in the extracted 02_Forms folder. No device is needed once you print them.</p></div>
+ <details><summary>Privacy and device limits</summary><p>Responses stay in this page’s memory. There is no account, server or autosave. A handoff hides answers on screen, but anyone with device access could inspect them. For more privacy, work separately on trusted devices. Refreshing clears the form.</p><p>Saved answer files, CSV files and printed reports contain sensitive information in readable form. Device backups, synced folders or shared printers may keep copies. Only share by mutual agreement. If sharing feels unsafe, stop.</p></details></div>`,'home');
+ $('#example').onclick=()=>{demo=true;data=DEMO;report()};$('#together').onclick=()=>{mode='pair';intro()};$('#solo').onclick=()=>{mode='single';intro()};$('#join').onclick=join;
+}
+function intro(){render(`<div class="narrow stack"><div class="eyebrow">${mode==='pair'?'Partner '+(side?'B':'A'):'Individual response'} &nbsp; / &nbsp; 12 sections</div><h1>Your own perspective</h1>
+ <div class="panel stack"><p>Think about the <b>last four weeks</b>. Agree on the same dates with your partner. Answer privately before comparing your views.</p>
+ <p>For each statement, rate how true it was for you. Use whole numbers from 0 to 10. The final three questions in each section refer only to its first statement.</p>
+ <div class="wash">0 &nbsp; Not at all true<br>5 &nbsp; Partly true<br>10 &nbsp; Completely true</div>
+ <p>Leave any answer blank for “unsure,” “doesn’t apply” or “prefer to skip.” A blank differs from zero. There is no best answer. Your personal average needs nine complete sections of your own. The couple average needs nine complete sections in common.</p>
+ <p class="sm">${mode==='pair'?'After handoff, the previous answers are hidden from the next person in this interface. Both people can decide whether to see the report together.':'You can download an unencrypted answer file to combine with your partner’s file. Choose A and B when combining.'} Reloading the page discards this session.</p>
+ <label class="check"><input type="checkbox" id="agree">I am participating freely. I can skip, stop or decline to share.</label></div><div><button id="start" disabled>Start my answers →</button></div></div>`);
+ $('#agree').onchange=e=>$('#start').disabled=!e.target.checked;$('#start').onclick=()=>{i=0;questions()};
+}
+function field(j,text){return `<fieldset class="field"><legend>${text}</legend><div class="picks">${Array.from({length:11},(_,v)=>`<label><input type="radio" name="q${j}" value="${v}" ${data[side][i][j]===v?'checked':''}><span>${v}</span></label>`).join('')}<button class="text" type="button" data-reset="${j}" aria-label="Clear question ${j+1}">Clear</button></div></fieldset>`}
+function questions(){
+ const d=D[i];render(`<div class="stack"><div class="line"><span class="eyebrow">${mode==='pair'?'Partner '+(side?'B':'A'):'Your answers'} &nbsp; • &nbsp; ${i+1} of 12</span><span class="sm">Last four weeks</span></div><div class="progress"><div style="width:${(i+1)/12*100}%"></div></div>
+ <div><h1 class="sectionTitle">${d.name}</h1><p class="sm">${d.note}</p></div>
+ <div class="panel"><div class="anchors" style="margin-bottom:14px"><span>0 · Not at all true</span><span>5 · Partly true</span><span>10 · Completely true</span></div>${d.items.map((t,j)=>field(j,(j+1)+'. '+t)).join('')}</div>
+ <div class="panel"><div class="eyebrow">Optional &nbsp; / &nbsp; First statement only</div><p style="margin:6px 0 15px"><em>“${d.items[0]}”</em></p>${field(3,'How true do you wish this had been for you?')}${field(4,'How would your partner rate their own experience?')}${field(5,'How true would your partner wish this had been for them?')}</div>
+ <div class="line"><button id="prev" class="alt">${i?'← Back':'Instructions'}</button><button class="text" id="skip">Skip section</button><button id="next">${i===11?'Review':'Next'} →</button></div></div>`,'question');
+ root.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>data[side][i][Number(r.name.slice(1))]=Number(r.value));
+ root.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{let j=+b.dataset.reset;data[side][i][j]=null;root.querySelectorAll('input[name=q'+j+']').forEach(e=>e.checked=false)});
+ $('#next').onclick=()=>{if(i===11)review();else{i++;questions()}};
+ $('#prev').onclick=()=>{if(i){i--;questions()}else intro()};
+ $('#skip').onclick=()=>{if(!data[side][i].some(ok)||confirm('Clear this section and move on?')){data[side][i].fill(null);$('#next').click()}};
+}
+function personal(rows){
+ const complete=rows.map(row=>row.slice(0,3)).filter(values=>values.every(ok));
+ return {n:complete.length,value:complete.length>=9?mean(complete.map(mean)):null};
+}
+function review(){
+ let rows=data[side],mine=personal(rows);render(`<div class="stack narrow"><div class="eyebrow">${mode==='pair'?'Partner '+(side?'B':'A'):'Individual'} &nbsp; / &nbsp; Check your entries</div><h1>Ready to finish?</h1>
+ <p>${rows.filter(r=>r.slice(0,3).every(ok)).length} of 12 sections have all three experience ratings. You may leave gaps. Select a section to edit it, then continue forward to return here.</p>
+ <details><summary>View my personal average privately</summary><p class="num">${fmt(mine.value)}</p><p class="sm">From ${mine.n} of 12 sections. At least nine complete sections are needed. The shared report also compares just the sections you both completed.</p></details>
+ <div class="panel"><table><thead><tr><th>Section</th><th>Experience</th><th>Optional</th></tr></thead><tbody>${rows.map((r,n)=>`<tr><td><button class="text" data-edit="${n}">${D[n].name}</button></td><td>${r.slice(0,3).filter(ok).length}/3</td><td>${r.slice(3).filter(ok).length}/3</td></tr>`).join('')}</tbody></table></div>
+ ${mode==='single'?'<p class="wash warm">An answer file contains your raw ratings in readable form. Save it to a private location. Share it only if you agree to let the other person see those ratings.</p>':'<p>Once you finish, you cannot edit these answers in this session.</p>'}
+ <div class="actions"><button id="finish">${mode==='single'?'Save answer file':side?'Finish B’s answers':'Finish A’s answers'}</button>${mode==='single'?'<button class="alt" id="end">Exit without saving</button>':''}</div><div role="status" id="status"></div></div>`);
+ root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{i=+b.dataset.edit;questions()});
+ if(mode==='single')$('#end').onclick=()=>$('#clear').click();
+ $('#finish').onclick=()=>{if(mode==='single'){download('SDCI-answer-'+Date.now()+'.json',JSON.stringify({format:'SDCI-0.1',ratings:rows}), 'application/json');$('#status').textContent='Download requested. Check the saved file before clearing this page.'}
+ else if(!side){side=1;render('<div class="stack narrow"><div class="eyebrow">Handoff</div><h1>Pass to partner B</h1><p>The first set of answers is hidden. Do not refresh the page.</p><div><button id="beginB">I’m partner B →</button></div></div>');$('#beginB').onclick=intro}
+ else reveal()};
+}
+function join(){render(`<div class="stack narrow"><h1>Combine your answers</h1><p>Choose two different SDCI v0.1 answer files from the same four weeks. Both people should agree before either file is opened.</p><div class="panel stack">${['A','B'].map(k=>`<label>Partner ${k}<input type="file" id="file${k}" accept=".json,application/json"></label>`).join('')}</div><div role="alert" id="err"></div><div><button id="load">Check both files →</button></div></div>`);
+ $('#load').onclick=async()=>{const a=$('#fileA').files[0],b=$('#fileB').files[0],err=$('#err');if(!a||!b||a.size>25000||b.size>25000){err.textContent='Choose two original answer files, each under 25 KB.';return}
+ if(a.name===b.name&&a.lastModified===b.lastModified&&a.size===b.size){err.textContent='This looks like the same file twice. Select each person’s own file.';return}
+ try{const both=await Promise.all([a,b].map(async f=>JSON.parse(await f.text())));if(!both.every(r=>r&&r.format==='SDCI-0.1'&&valid(r.ratings)))throw Error();if(!err.isConnected)return;data=both.map(r=>r.ratings);reveal()}catch{err.textContent='A file could not be read. Use the two original JSON files saved by this assessment.'}}}
+function reveal(){render(`<div class="narrow stack"><div class="eyebrow">Shared decision</div><h1>Compare your views?</h1><p>The report will show both personal averages and both sets of section scores. Either person can expand the first ratings, wishes and guesses. The CSV option can save every answer. Share only if you both accept this. Either person can stop. Answer files and printed or exported copies will remain on your device until you manage them separately.</p><div class="panel stack"><label class="check"><input type="checkbox" id="a">Partner A agrees to share results.</label><label class="check"><input type="checkbox" id="b">Partner B agrees to share results.</label></div><div class="actions"><button id="show" disabled>See our results →</button><button class="alt" id="exit">End without comparing</button></div></div>`);
+ $('#a').onchange=$('#b').onchange=()=>$('#show').disabled=!($('#a').checked&&$('#b').checked);$('#show').onclick=report;$('#exit').onclick=home}
+function download(name,txt,type){const u=URL.createObjectURL(new Blob([txt],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function score(source){
+ const rows=D.map((d,k)=>{const [a,b]=source.map(s=>{const xs=s[k].slice(0,3);return xs.every(ok)?mean(xs):null});
+ const both=a!==null&&b!==null;return {a,b,pair:both?(a+b)/2:null,gap:both?Math.abs(a-b):null}});
+ const joint=rows.filter(r=>r.pair!==null),n=joint.length;
+ const agg=f=>n>=9?mean(joint.map(r=>r[f])):null,a=agg('a'),b=agg('b');
+ const aux=source.map((s,k)=>{
+   const compare=(arr)=>{const use=arr.filter(r=>r.every(ok)),n=use.length,calc=fn=>n>=9?mean(use.map(fn)):null;
+   const mae=calc(([x,y])=>Math.abs(x-y));return {n,x:calc(r=>r[0]),y:calc(r=>r[1]),bias:calc(([x,y])=>y-x),mae,match:mae==null?null:10-mae}};
+   return {own:compare(s.map(r=>[r[0],r[3]])),now:compare(s.map((r,j)=>[r[4],source[1-k][j][0]])),wish:compare(s.map((r,j)=>[r[5],source[1-k][j][3]]))}});
+ return {rows,n,a,b,pair:agg('pair'),diff:n>=9?Math.abs(a-b):null,gap:agg('gap'),aux}
+}
+function report(){
+ const s=score(data),core=s.rows[0],o=s.aux.map(t=>t.own);
+ const cards=(x,label)=>'<div class="tiles scores">'+[x.a,x.b,x.pair].map((v,k)=>`<div class="tile metric"><h3>${['Partner A','Partner B','Couple'][k]}</h3><div class="num">${fmt(v)}</div><small>${label}</small></div>`).join('')+'</div>';
+ const tr=(title,a,b)=>'<tr><td>'+title+'</td><td>'+a+'</td><td>'+b+'</td></tr>';
+ const row=(title,arr,field,f=fmt)=>tr(title,...arr.map(x=>f(x[field])));
+ const bar=(v,role)=>`<div class="row"><span>${role}</span><div class="bar ${role.toLowerCase()}"><i style="width:${v==null?0:v*10}%"></i></div><span>${fmt(v)}</span></div>`;
+ const numeric=(v)=>v==null?'—':v;
+ const pred=(name,field)=>{const cols=s.aux.map(x=>x[field]);return '<tr><th>'+name+'</th><th>A about B</th><th>B about A</th></tr>'+row('Matched answers',cols,'n',String)+row('Mean absolute error',cols,'mae')+row('Match out of 10',cols,'match')};
+ const tops=s.rows.map((r,n)=>({...r,n})).filter(r=>r.gap!==null&&r.n!==2).sort((x,y)=>y.gap-x.gap);
+ const talk=(n)=>`<div><h3>${D[n].name}</h3><p>${D[n].prompt}</p></div>`;
+ render(`<div class="stack"><div class="eyebrow">SDCI v0.1 &nbsp; / &nbsp; ${demo?'Fictional example':'Four-week report'}</div><h1>Two views of closeness</h1>
+ <p>Each number describes a report of experience on a 0–10 scale. A dash means information is missing. Small differences can reflect rounding or the way each person uses the scale.</p>
+ <h2>Felt closeness</h2>${cards(core,'Section 1')}
+ <p class="sm">This is the most direct measure of feeling emotionally close. Each person needs all three answers in section 1.</p>
+ <h2>Individual averages</h2>
+ <div class="two">${data.map((person,index)=>{const me=personal(person);return `<div class="panel"><h3>Partner ${index?'B':'A'}</h3><div class="num">${fmt(me.value)}</div><small>${me.n} of 12 personal sections</small></div>`}).join('')}</div>
+ <p class="sm">Each person’s average uses all their own complete sections, with a minimum of nine. The couple comparison uses just the sections completed by both of you.</p>
+ <h2>Matched profile averages</h2>${cards(s,s.n+' of 12 shared')}
+ ${s.n>=9?`<p>The two averages are <b>${fmt(s.diff)}</b> points apart. The average gap within sections is <b>${fmt(s.gap)}</b> points. Differences in opposite directions can cancel out in an average.</p>`:'<p class="wash">Matched averages are withheld. At least nine sections need three experience ratings from each of you. The sections below remain useful on their own.</p>'}
+ <div class="wash warm"><h3>Read emotional safety separately</h3><p>A &nbsp; ${fmt(s.rows[2].a)} &nbsp; / &nbsp; B &nbsp; ${fmt(s.rows[2].b)}. No score can establish that a relationship is safe. If you feel pressured or fear a reaction, stop. You do not owe anyone an explanation or a copy of your responses.</p></div>
+ <div class="panel"><h2>Section by section</h2><p class="sm">A and B are the means of three experience ratings. The gap is the absolute difference.</p>
+ ${s.rows.map((r,n)=>`<div class="domain"><div><h3>${n+1}. ${D[n].name}</h3><small>Pair &nbsp; ${fmt(r.pair)} &nbsp; • &nbsp; Gap &nbsp; ${fmt(r.gap)}</small></div><div>${bar(r.a,'A')}${bar(r.b,'B')}</div></div>`).join('')}</div>
+ <div class="panel stack"><h2>Wishes and predictions</h2><p class="sm">These use the first statement of each section only. Each comparison needs at least nine matched answers. More agreement does not imply greater happiness.</p>
+ <table><thead><tr><th>My own ratings</th><th>A</th><th>B</th></tr></thead><tbody>
+ ${row('Matched answers',o,'n',String)}${row('Experienced',o,'x')}${row('Desired',o,'y')}${row('Desired minus experienced',o,'bias',sign)}${row('Mean absolute difference',o,'mae')}${row('Match out of 10',o,'match')}</tbody></table>
+ <p class="sm">A positive difference means a higher rating was wanted on average. Inspect individual differences below. Match equals 10 minus the average absolute difference.</p>
+ <table><tbody>${pred('Experience predictions','now')}${pred('Wish predictions','wish')}</tbody></table>
+ <p class="sm">Each prediction is compared with the other person’s own rating. A correct guess may also reflect similar preferences.</p>
+ <details id="answers"><summary>First statements, wishes and predictions</summary><p class="sm">Each row shows one person’s experience and wish, then their guesses about their partner’s experience and wish.</p>${D.map((d,n)=>`<h3 style="margin-top:17px">${n+1}. ${d.name}</h3><p class="sm">${d.items[0]}</p><table><thead><tr><th>View</th><th>Now</th><th>Wish</th><th>Guess now</th><th>Guess wish</th></tr></thead><tbody>${data.map((z,k)=>'<tr><td>'+(k?'B':'A')+'</td>'+[0,3,4,5].map(j=>'<td>'+numeric(z[n][j])+'</td>').join('')+'</tr>').join('')}</tbody></table>`).join('')}</details>
+ </div>
+ <div class="wash stack"><h2>One conversation to try</h2><p>Pick a question you both want to discuss. Take turns listening. Ask what the number meant before suggesting a change.</p>${tops.length?talk(tops[0].n):'<p>Was there a moment you wanted to tell me more about?</p>'}${tops.length>1?talk(tops[tops.length-1].n):''}<p class="sm">Choose one small action you both want to try, or leave things as they are. You can pause here.</p></div>
+ <div class="sm">Experimental reflection tool. No diagnostic cutoffs, rankings or predictions of your future. Profile numbers are arithmetic summaries of the same complete sections. Interpret the topics individually.</div>
+ <div class="actions"><button id="print">Print or save report</button><button id="csv" class="alt">Export raw CSV</button><button id="done" class="text">${demo?'Return to start':'Clear & finish'}</button></div><p class="sm noprint">Expanded details print with the report. The raw CSV includes all responses. Saved files are unencrypted.</p></div>`,'report');
+ $('#done').onclick=()=>$('#clear').click();$('#print').onclick=()=>{if(demo||confirm('Do you both agree to print or save this report? It may include first ratings, wishes and guesses. Check the print preview before saving.'))window.print()};$('#csv').onclick=()=>{if(!demo&&!confirm('Do both people agree to export every raw answer to an unencrypted CSV?'))return;
+ const lines=['partner,domain,'+keys.join(',')];data.forEach((p,k)=>p.forEach((row,n)=>lines.push([k?'B':'A',n+1,...row].join(','))));download(demo?'Example.csv':'SDCI-'+Date.now()+'.csv',lines.join('\r\n')+'\r\n','text/csv')};
+}
+home();
+</script></body></html>

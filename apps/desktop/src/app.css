@@ -1,0 +1,358 @@
+/* The midnight atrium. Tokens and shared primitives. */
+
+:root {
+  --stone: #09141e;
+  --recess: #060d14;
+  --ivory: #f1eee7;
+  --teal: #62d6c7;
+  --teal-ink: #08222a;
+  --copper: #f2a378;
+  --muted: #b3c0c7;
+  --dim: #8fa1ab;
+  --panel: #0f2230;
+  --panel-raised: #16293a;
+  --pill: #1c3345;
+  --rule: rgba(160, 196, 206, 0.24);
+  --rule-soft: rgba(160, 196, 206, 0.14);
+  --paper: #fbf9f3;
+  --ink: #152b38;
+  --ink-soft: #4d626d;
+  --ink-teal: #0e7c6b;
+
+  --serif: 'Lora', 'Iowan Old Style', Georgia, serif;
+  --sans: 'DM Sans', system-ui, 'Segoe UI', sans-serif;
+
+  --gutter: clamp(20px, 4.5vw, 70px);
+  --radius: 8px;
+  --radius-panel: 18px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--stone);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 80% at 70% 45%, rgba(20, 44, 60, 0.55) 0%, rgba(9, 20, 30, 0) 62%),
+    linear-gradient(180deg, #0a1722 0%, var(--stone) 38%, var(--recess) 100%);
+  background-attachment: fixed;
+  color: var(--ivory);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: var(--teal);
+}
+
+h1,
+h2,
+.serif {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ivory);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Headings receive focus when a view changes, so reading starts at the top.
+   They are not controls or tab stops, so they carry no focus ring. */
+[data-heading]:focus,
+[data-heading]:focus-visible {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.kicker {
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.kicker .slash,
+.slash {
+  display: inline-block;
+  margin: 0 0.55em;
+  opacity: 0.9;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ----- buttons ----------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 2.4rem;
+  border: 0;
+  border-radius: var(--radius);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    transform 120ms ease;
+}
+
+.btn-primary {
+  background: var(--teal);
+  color: var(--teal-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #7be3d5;
+}
+
+.btn-secondary {
+  background: var(--panel-raised);
+  color: var(--ivory);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #1d3549;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+.btn-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+}
+
+.btn-text:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.btn-text.quiet {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.btn-text:disabled {
+  opacity: 0.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+}
+
+/* ----- surfaces ---------------------------------------------------------- */
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  padding: clamp(22px, 3vw, 40px);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 10px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin: 1px 0 0;
+  border-radius: 6px;
+  border: 2px solid #5b7686;
+  background: #1a3142;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.check input[type='radio'] {
+  border-radius: 50%;
+}
+
+.check input::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--teal-ink);
+  transform: scale(0);
+}
+
+.check input[type='radio']::after {
+  border-radius: 50%;
+}
+
+.check input:checked {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.check input:checked::after {
+  transform: scale(1);
+}
+
+.check input:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.notice {
+  border-left: 3px solid var(--copper);
+  padding: 0.35rem 0 0.35rem 1rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.callout {
+  background: rgba(22, 41, 58, 0.72);
+  border: 1px solid var(--rule-soft);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  color: var(--muted);
+}
+
+/* ----- the page ---------------------------------------------------------- */
+
+#app {
+  min-height: 100vh;
+}
+
+/* A print stylesheet yields a blank page. Reports come from approved data only. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body * {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .btn,
+  .panel,
+  .callout {
+    border: 1px solid CanvasText;
+  }
+
+  .check input:checked {
+    background: Highlight;
+  }
+}

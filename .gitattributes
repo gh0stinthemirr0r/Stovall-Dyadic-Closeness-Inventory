@@ -1,0 +1,14 @@
+# Text is stored with LF in the repository and checked out in the platform's style.
+* text=auto
+
+# Never touch these. The two blank forms must stay byte for byte.
+*.pdf   binary
+*.png   binary
+*.ico   binary
+*.ttf   binary
+*.wasm  binary
+
+# Generated or locked files: collapse them in diffs and leave them out of language statistics.
+Cargo.lock                      linguist-generated=true
+apps/desktop/package-lock.json  linguist-generated=true
+fixtures/parity_cases.json      linguist-generated=true

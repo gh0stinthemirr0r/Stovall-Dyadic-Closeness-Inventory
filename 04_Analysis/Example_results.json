@@ -1,0 +1,189 @@
+{
+  "status": "Exploratory pilot. No norms or diagnostic interpretation.",
+  "felt_closeness": {
+    "A": "8.67",
+    "B": "8.00",
+    "pair": "8.33",
+    "absolute_gap": "0.67"
+  },
+  "individual": {
+    "A": {
+      "n": 12,
+      "domains": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "mean": "8.17"
+    },
+    "B": {
+      "n": 12,
+      "domains": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "mean": "8.06"
+    }
+  },
+  "profile": {
+    "n": 12,
+    "shared_domains": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "A": "8.17",
+    "B": "8.06",
+    "pair": "8.11",
+    "absolute_difference_of_means": "0.11",
+    "mean_absolute_domain_gap": "0.83"
+  },
+  "domains": {
+    "1": {
+      "A": "8.67",
+      "B": "8.00",
+      "pair": "8.33",
+      "absolute_gap": "0.67"
+    },
+    "2": {
+      "A": "7.67",
+      "B": "9.00",
+      "pair": "8.33",
+      "absolute_gap": "1.33"
+    },
+    "3": {
+      "A": "9.33",
+      "B": "8.67",
+      "pair": "9.00",
+      "absolute_gap": "0.67"
+    },
+    "4": {
+      "A": "8.33",
+      "B": "7.33",
+      "pair": "7.83",
+      "absolute_gap": "1.00"
+    },
+    "5": {
+      "A": "8.00",
+      "B": "8.67",
+      "pair": "8.33",
+      "absolute_gap": "0.67"
+    },
+    "6": {
+      "A": "7.33",
+      "B": "8.33",
+      "pair": "7.83",
+      "absolute_gap": "1.00"
+    },
+    "7": {
+      "A": "6.67",
+      "B": "6.33",
+      "pair": "6.50",
+      "absolute_gap": "0.33"
+    },
+    "8": {
+      "A": "8.33",
+      "B": "7.67",
+      "pair": "8.00",
+      "absolute_gap": "0.67"
+    },
+    "9": {
+      "A": "8.33",
+      "B": "9.33",
+      "pair": "8.83",
+      "absolute_gap": "1.00"
+    },
+    "10": {
+      "A": "8.67",
+      "B": "9.00",
+      "pair": "8.83",
+      "absolute_gap": "0.33"
+    },
+    "11": {
+      "A": "8.33",
+      "B": "7.67",
+      "pair": "8.00",
+      "absolute_gap": "0.67"
+    },
+    "12": {
+      "A": "8.33",
+      "B": "6.67",
+      "pair": "7.50",
+      "absolute_gap": "1.67"
+    }
+  },
+  "auxiliary": {
+    "A": {
+      "own": {
+        "n": 12,
+        "actual_x1": "8.25",
+        "ideal": "8.75",
+        "signed_ideal_minus_actual": "0.50",
+        "mean_absolute_mismatch": "0.67",
+        "fit": "9.33"
+      },
+      "predict_now": {
+        "target": "B",
+        "n": 12,
+        "mae": "0.92",
+        "ten_minus_mae": "9.08"
+      },
+      "predict_ideal": {
+        "target": "B",
+        "n": 12,
+        "mae": "0.33",
+        "ten_minus_mae": "9.67"
+      }
+    },
+    "B": {
+      "own": {
+        "n": 12,
+        "actual_x1": "8.00",
+        "ideal": "8.92",
+        "signed_ideal_minus_actual": "0.92",
+        "mean_absolute_mismatch": "0.92",
+        "fit": "9.08"
+      },
+      "predict_now": {
+        "target": "A",
+        "n": 12,
+        "mae": "0.58",
+        "ten_minus_mae": "9.42"
+      },
+      "predict_ideal": {
+        "target": "A",
+        "n": 12,
+        "mae": "0.42",
+        "ten_minus_mae": "9.58"
+      }
+    }
+  }
+}
